@@ -6,10 +6,10 @@ const repo = 'https://github.com/angelwingscomms/chess';
 export const info: Record<string, info_page> = {
 	about: {
 		t: 'about e4',
-		d: 'e4 is a free chess coach on the web: play a friendly computer, then ask why any move works, by typing or out loud.',
+		d: 'e4 is a free chess coach in your browser — play a friendly computer and ask about any move by typing or out loud.',
 		s: [
-			['what e4 is', 'e4 is a chess coach that lives in your browser. you play a friendly computer, and whenever you ask, the coach tells you in plain words what happened and why it matters. you can ask by typing or by talking out loud, and it answers the same way. there is nothing to install, and you can start without an account.'],
-			['who it is for', 'e4 is built for people who are new to chess or coming back to it: kids, parents, and adults who know how the pieces move but not what to do next. it never shows ratings or scores, because the goal is to understand the game, not to be judged by it.'],
+			['what e4 is', 'e4 is a chess coach that runs right in your browser. play against a friendly computer, and whenever you’re stuck or curious, ask what happened and why. you can type or talk out loud, nothing needs to be installed, and you don’t need an account to start.'],
+			['who it’s for', 'e4 is for beginners and anyone getting back into chess — kids, parents, and adults who know how the pieces move (or are still learning) and want to understand what to do next. there are no ratings or scores, so you can just focus on learning.'],
 			['how it works', 'the computer you play is stockfish, the open-source chess engine, running on your own device. before the coach answers a question about your game, stockfish checks the position, and a language model turns that check into a short answer in plain words. when you talk out loud, the listening and the speaking happen on your own device too: your voice never leaves it, only the words. puzzles come from about a million real games on lichess, sorted by theme.'],
 			['credits', 'chess engine: stockfish (gpl 3). 3d pieces: chess set by riley queen on poly haven (cc0). puzzles: the lichess puzzle database (cc0). listening: nvidia nemo conformer (cc by 4.0). speaking: kitten tts 2 pico by kittenml (apache 2.0) with espeak-ng (gpl 3), on onnx runtime web (mit).'],
 			['who makes it', `e4 is made by angelwingscomms. the source code is public at ${repo}, and questions and fixes are welcome there.`]

@@ -21,7 +21,7 @@
 			<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span class="block animate-rise [animation-delay:0.15s]">welcome</span></span>
 			<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span class="block animate-rise [animation-delay:0.3s]">back.</span></span>
 		</h1>
-		<p class="mt-5 text-lg leading-relaxed text-haze/90 lg:text-xl lg:leading-8 animate-surface [animation-delay:0.6s]">log in to keep your games and coach chats on every device.</p>
+		<p class="mt-5 text-lg leading-relaxed text-haze/90 lg:text-xl lg:leading-8 animate-surface [animation-delay:0.6s]">sign in to save your games and coach chats across devices.</p>
 
 		<div class="mt-8 grid gap-4 animate-surface [animation-delay:0.8s]">
 			<a href="/login/google?next={encodeURIComponent(next)}" class="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-haze/20 bg-haze/5 px-6 backdrop-blur-md transition duration-500 ease-expo hover:border-glow/60 hover:bg-glow/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-glow">
@@ -29,11 +29,11 @@
 				<span class="text-haze">continue with google</span>
 			</a>
 			{#if failed}
-				<p class="text-sm text-bad" role="alert">google didn’t finish signing you in. try again?</p>
+				<p class="text-sm text-bad" role="alert">google sign-in didn’t go through — try again?</p>
 			{/if}
 		</div>
 		<p class="mt-8 text-sm text-mist animate-surface [animation-delay:1s]">
-			no account? you don’t need one.
+			just want to play? you don’t need an account.
 			<a href="/i" class="group ml-1 inline-flex items-center gap-1"><span class="text-haze transition group-hover:text-glow">start playing</span><span aria-hidden="true" class="text-haze transition-transform duration-500 ease-expo group-hover:translate-x-1 group-hover:text-glow">→</span></a>
 		</p>
 	</div>

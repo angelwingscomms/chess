@@ -31,8 +31,8 @@
 	<div class="w-full max-w-sm" aria-live="polite">
 		<p class="font-calm-mono text-xs tracking-[0.16em] text-mist animate-surface">e4 · one quick question</p>
 		{#if !kid}
-			<h1 class="mt-6 text-[clamp(2.6rem,8vw,3.8rem)] leading-[0.95] font-extralight tracking-[-0.04em] text-balance animate-surface [animation-delay:0.15s]">are you a grown-up?</h1>
-			<p class="mt-5 text-lg leading-relaxed text-haze/90 text-pretty animate-surface [animation-delay:0.3s]">your account keeps your games and your chats with the coach. if the player is under 18, a parent or guardian says yes first.</p>
+			<h1 class="mt-6 text-[clamp(2.6rem,8vw,3.8rem)] leading-[0.95] font-extralight tracking-[-0.04em] text-balance animate-surface [animation-delay:0.15s]">are you 18 or older?</h1>
+			<p class="mt-5 text-lg leading-relaxed text-haze/90 text-pretty animate-surface [animation-delay:0.3s]">an account saves your games and coach chats. if you’re under 18, a parent or guardian just needs to okay it first.</p>
 			<div class="mt-8 grid gap-3 animate-surface [animation-delay:0.45s]">
 				<button class="{btn} bg-glow text-night shadow-[0_0_60px_-12px_color-mix(in_srgb,var(--color-glow)_60%,transparent)]" onclick={yes} disabled={busy}>
 					{busy ? 'saving…' : 'yes, i’m 18 or older'}
@@ -40,14 +40,14 @@
 				<button class="{btn} border border-haze/20 bg-haze/5 text-haze hover:border-glow/60" onclick={() => (kid = true)}>i’m under 18</button>
 				{#if err}<p class="text-sm text-bad" role="alert">{err}</p>{/if}
 			</div>
-			<p class="mt-6 text-sm leading-relaxed text-mist">a parent or guardian setting this up for a child can say yes too. it means you have read <a href="/privacy" class="text-haze underline underline-offset-4">what e4 keeps</a>.</p>
+			<p class="mt-6 text-sm leading-relaxed text-mist">setting this up for a child? you can tap yes for them after checking <a href="/privacy" class="text-haze underline underline-offset-4">what e4 keeps</a>.</p>
 		{:else}
-			<h1 class="mt-6 text-[clamp(2.6rem,8vw,3.8rem)] leading-[0.95] font-extralight tracking-[-0.04em] text-balance animate-surface">ask a grown-up.</h1>
-			<p class="mt-5 text-lg leading-relaxed text-haze/90 text-pretty animate-surface [animation-delay:0.15s]">show this screen to a parent or guardian. they can tap yes below. or play without an account: your games stay on this phone.</p>
+			<h1 class="mt-6 text-[clamp(2.6rem,8vw,3.8rem)] leading-[0.95] font-extralight tracking-[-0.04em] text-balance animate-surface">grab a parent or guardian.</h1>
+			<p class="mt-5 text-lg leading-relaxed text-haze/90 text-pretty animate-surface [animation-delay:0.15s]">hand them the screen so they can tap yes below — or just play without an account and your games stay on this device.</p>
 			<div class="mt-8 grid gap-3 animate-surface [animation-delay:0.3s]">
 				<button class="{btn} bg-glow text-night" onclick={guest}>play without an account</button>
 				<button class="{btn} border border-haze/20 bg-haze/5 text-haze hover:border-glow/60" onclick={yes} disabled={busy}>
-					{busy ? 'saving…' : 'i’m their parent or guardian: yes'}
+					{busy ? 'saving…' : 'i’m their parent or guardian — continue'}
 				</button>
 				{#if err}<p class="text-sm text-bad" role="alert">{err}</p>{/if}
 			</div>
