@@ -9,22 +9,10 @@
 	import PuzzleRiver from '$components/landing/PuzzleRiver.svelte';
 	import Wave from '$components/landing/Wave.svelte';
 
-	const shards = [
-		[-64, -40, -24],
-		[-22, -72, 14],
-		[18, -58, -10],
-		[46, -24, 22],
-		[70, 12, -16],
-		[34, 64, 30],
-		[88, 46, -26],
-		[120, -8, 18],
-		[140, 60, 36]
-	];
 	const sound = calm.sound;
 
 	let hero_slot = $state<HTMLDivElement>();
 	let end_slot = $state<HTMLDivElement>();
-	let num = $state<HTMLSpanElement>();
 	let sections = $state<HTMLElement[]>([]);
 	let leaving = $state(false);
 	let play: (e: MouseEvent) => void = () => {};
@@ -84,7 +72,6 @@
 
 	onMount(() => {
 		const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
-		const shard_els = num ? ([...num.children] as HTMLElement[]) : [];
 		const pal = new Float32Array(15);
 
 		let sy = scrollY;
@@ -155,15 +142,6 @@
 				if (i > 0) sound.bowl(i + 3);
 			}
 
-			if (num && shard_els.length) {
-				const d = motion ? clamp((vh * 0.62 - num.getBoundingClientRect().top - lag) / (vh * 0.3)) : 0;
-				shard_els.forEach((el, j) => {
-					const [dx, dy, r] = shards[j];
-					el.style.transform = d ? `translate3d(${dx * d}px, ${dy * d}px, 0) rotate(${r * d}deg)` : '';
-					el.style.opacity = String(1 - d);
-				});
-			}
-
 			const lit = b > 0 ? [4, rank, glow] : [calm.lit.c, calm.lit.r, Math.exp(-(now - calm.lit.t) / 900) * 0.9];
 			return { x, y, s, k, m, p: pal, q: lit, w: b > 0 ? glow : 0, r: rank, f: 0, h: 0 };
 		});
@@ -224,10 +202,10 @@
 		<div use:reveal>
 			<p data-r class="font-calm-mono text-xs tracking-[0.16em] text-mist transition duration-1400 ease-expo data-[s=a]:opacity-0">01 — new to chess?</p>
 			<h2 class="mt-10 text-[clamp(2.6rem,6.6vw,6.8rem)] leading-[1.02] font-extralight tracking-[-0.04em]">
-				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block transition-transform duration-1400 ease-expo data-[s=a]:translate-y-[110%]">skip the</span></span>
-				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block transition-transform delay-100 duration-1400 ease-expo data-[s=a]:translate-y-[110%]"><span bind:this={num} class="inline-block whitespace-nowrap normal-case text-mist">{#each [...'rulebook.'] as ch}<span class="inline-block">{ch}</span>{/each}</span></span></span>
-				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block text-haze/55 transition-transform delay-200 duration-1400 ease-expo data-[s=a]:translate-y-[110%]">just move a piece</span></span>
-				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block transition-transform delay-300 duration-1400 ease-expo data-[s=a]:translate-y-[110%]">and see how it goes.</span></span>
+				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block transition-transform duration-1400 ease-expo data-[s=a]:translate-y-[110%]">just start playing.</span></span>
+				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block text-haze/55 transition-transform delay-100 duration-1400 ease-expo data-[s=a]:translate-y-[110%]">you’ll pick up</span></span>
+				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block text-haze/55 transition-transform delay-200 duration-1400 ease-expo data-[s=a]:translate-y-[110%]">how it works</span></span>
+				<span class="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-r class="block transition-transform delay-300 duration-1400 ease-expo data-[s=a]:translate-y-[110%]">as you go.</span></span>
 			</h2>
 			<p data-r class="mt-16 max-w-sm text-lg leading-relaxed text-haze/90 lg:text-xl lg:leading-8 transition delay-500 duration-1400 ease-expo data-[s=a]:translate-y-6 data-[s=a]:opacity-0">tap any piece to see where it can go. if something confuses you, just ask.</p>
 			<div data-r class="mt-8 transition delay-700 duration-1400 ease-expo data-[s=a]:translate-y-6 data-[s=a]:opacity-0">
