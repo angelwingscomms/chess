@@ -59,5 +59,10 @@
   },
   "bin": {
     "e4": "bin/e4.mjs"
+  },
+  "homepage": "https://e4.apexlinks.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/angelwingscomms/chess"
   }
 }
