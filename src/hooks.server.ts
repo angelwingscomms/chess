@@ -1,4 +1,5 @@
 import { PUBLIC_DOMAIN } from '$env/static/public';
+import { home_md } from '$lib/md/home';
 import { decode_session, SESSION_COOKIE_DELETE } from '$lib/server/session';
 import type { Handle } from '@sveltejs/kit';
 
@@ -15,21 +16,14 @@ const SAFE = {
 
 const HOME = new URL(PUBLIC_DOMAIN).host;
 
-// the home page in markdown, only for clients that ask for markdown; link-preview bots send */* and get the html page
-const MD = `# e4
-
-e4 is a free chess coach. play a friendly computer, then ask why any move works, by typing or out loud. no account is needed, even to talk.
-
-- [play](${PUBLIC_DOMAIN}/i)
-- [agent summary](${PUBLIC_DOMAIN}/llms.txt)
-- [public api](${PUBLIC_DOMAIN}/openapi.json)
-`;
+// agents that ask for markdown get the home page as markdown; everyone else gets html
+const wants_md = (accept: string) => /text\/markdown/.test(accept);
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { url, request } = event;
 	// one address, so a guest's games are always on the same site
 	if (url.hostname.endsWith('.apexlinks.org') && url.host !== HOME) return new Response(null, { status: 301, headers: { Location: `${PUBLIC_DOMAIN}${url.pathname}${url.search}` } });
-	if (url.pathname === '/' && /text\/markdown/.test(request.headers.get('accept') ?? '')) return new Response(MD, { headers: { 'Content-Type': 'text/markdown; charset=utf-8', Vary: 'Accept' } });
+	if (url.pathname === '/' && wants_md(request.headers.get('accept') ?? '')) return new Response(home_md(), { headers: { 'Content-Type': 'text/markdown; charset=utf-8', Vary: 'Accept' } });
 	event.locals.user = null;
 	const c = event.cookies.get('session');
 	if (c) {
@@ -38,5 +32,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 	const res = await resolve(event);
 	for (const [k, v] of Object.entries(SAFE)) res.headers.set(k, v);
+	// the home page has two representations, so caches must key on Accept
+	if (url.pathname === '/') res.headers.set('Vary', 'Accept');
+	// point agents and tools at the machine-readable descriptions of this site
+	if ((res.headers.get('content-type') ?? '').includes('text/html')) {
+		res.headers.append('Link', `<${PUBLIC_DOMAIN}/openapi.json>; rel="service-desc"; type="application/openapi+json"`);
+		res.headers.append('Link', `<${PUBLIC_DOMAIN}/llms.txt>; rel="llms"`);
+		res.headers.append('Link', `<${PUBLIC_DOMAIN}/.well-known/api-catalog>; rel="api-catalog"`);
+	}
 	return res;
 };

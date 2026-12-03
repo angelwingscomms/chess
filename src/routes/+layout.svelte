@@ -1,7 +1,7 @@
 <script lang="ts">
   import '../app.css';
-  import Seo from '$lib/components/seo/Seo.svelte';
   import JsonLd from '$lib/components/seo/JsonLd.svelte';
+  import { PUBLIC_DOMAIN } from '$env/static/public';
   import { browser } from '$app/environment';
   import { page } from '$app/state';
   import Calm from '$components/landing/Calm.svelte';
@@ -46,8 +46,9 @@
   }
 </script>
 
-<Seo meta={{t:'e4 — learn chess with an ai coach',d:'learn chess from your first move. play a friendly computer, then ask your coach why, by typing or out loud. free, with no account needed.'}} />
-<JsonLd data={{'@context':'https://schema.org','@type':'WebSite','name':'e4','url':'https://chess.apexlinks.org'}} />
+<!-- each page sets its own title and description with Seo: a second set here would duplicate them -->
+<JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'e4', alternateName: 'e4 chess coach', url: `${PUBLIC_DOMAIN}/`, inLanguage: 'en', description: 'a free chess coach: play a friendly computer, ask why any move works by typing or out loud, and practise with a million puzzles' }} />
+<JsonLd data={{ '@context': 'https://schema.org', '@type': 'Organization', name: 'angelwingscomms', url: 'https://github.com/angelwingscomms', logo: `${PUBLIC_DOMAIN}/logo.svg`, sameAs: ['https://github.com/angelwingscomms', 'https://github.com/angelwingscomms/chess'], contactPoint: { '@type': 'ContactPoint', contactType: 'technical support', url: 'https://github.com/angelwingscomms/chess/issues' } }} />
 
 {#if calm_route}
   <Calm />

@@ -289,7 +289,7 @@
 		<p class="mt-4 font-calm-mono text-xs tracking-[0.14em] text-mist">free · works in your browser · no account needed</p>
 		<footer class="mt-auto flex w-full flex-wrap justify-between gap-4 pt-[10svh] font-calm-mono text-[11px] tracking-[0.14em] text-mist/70 light:text-mist">
 			<span>e4 — learn chess by playing.</span>
-			<nav class="flex flex-wrap gap-4"><a href="/about" class="hover:text-haze">about</a><a href="/developers" class="hover:text-haze">developers</a><a href="/contact" class="hover:text-haze">contact</a><a href="/privacy" class="hover:text-haze">privacy</a></nav>
+			<nav class="flex flex-wrap gap-4"><a href="/guides" class="hover:text-haze">guides</a><a href="/about" class="hover:text-haze">about</a><a href="/developers" class="hover:text-haze">developers</a><a href="/contact" class="hover:text-haze">contact</a><a href="/privacy" class="hover:text-haze">privacy</a></nav>
 			<span>© {new Date().getFullYear()}</span>
 		</footer>
 	</section>
