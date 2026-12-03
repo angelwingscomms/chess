@@ -30,7 +30,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.locals.user = await decode_session(c);
 		if (!event.locals.user) event.cookies.delete('session', SESSION_COOKIE_DELETE);
 	}
-	const res = await resolve(event);
+	let res = await resolve(event);
+	// agents that ask for markdown get a readable 404 too, not the html shell
+	if (res.status === 404 && request.method !== 'HEAD' && (res.headers.get('content-type') ?? '').includes('text/html') && wants_md(request.headers.get('accept') ?? '')) {
+		res = new Response(
+			`# not found\n\nno page at ${url.pathname} on e4.\n\n- [home](${PUBLIC_DOMAIN}/)\n- [play chess](${PUBLIC_DOMAIN}/i)\n- [guides](${PUBLIC_DOMAIN}/guides)\n- [developers](${PUBLIC_DOMAIN}/developers)\n- [agent summary](${PUBLIC_DOMAIN}/llms.txt)\n- [sitemap](${PUBLIC_DOMAIN}/sitemap.xml)\n`,
+			{ status: 404, headers: { 'Content-Type': 'text/markdown; charset=utf-8', Vary: 'Accept' } }
+		);
+	}
 	for (const [k, v] of Object.entries(SAFE)) res.headers.set(k, v);
 	// the home page has two representations, so caches must key on Accept
 	if (url.pathname === '/') res.headers.set('Vary', 'Accept');

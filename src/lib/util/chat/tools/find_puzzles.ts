@@ -8,7 +8,7 @@ export const puzzle_input = z.object({
 	any: z.array(z.string()).optional().describe('Tags where at least one must be present, e.g. ["pin", "skewer"]'),
 	r_min: z.number().optional().describe('Minimum puzzle rating'),
 	r_max: z.number().optional().describe('Maximum puzzle rating'),
-	n: z.number().optional().describe('How many puzzles to return, 1-30. Default 5.'),
+	n: z.number().int().min(1).max(30).optional().describe('How many puzzles to return, 1-30. Default 5.'),
 });
 
 export function make_find_puzzles(db: D1Database) {

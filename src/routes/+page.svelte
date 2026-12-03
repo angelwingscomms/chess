@@ -11,6 +11,24 @@
 
 	const sound = calm.sound;
 
+const faq: [string, string][] = [
+	['is e4 really free?', 'yes. playing, lessons, puzzles and the coach cost nothing, there are no ads, and you do not need an account to start. an account is only for keeping your games and chats across devices, and even that is free. if you sign in with google, e4 never sees your password.'],
+	['do i need to know the rules first?', 'no. the lessons start with how each piece moves and what checkmate means, in the order a beginner needs them. you can also jump straight onto the board: tap a piece to see where it can go, and ask the coach whenever something is confusing. most people learn faster from a messy first game than from a manual.'],
+	['can i play on my phone?', 'yes. e4 runs in the browser on phones and tablets, with nothing to install, and the board works at any size. it is built to stay light on budget phones, and the sounds can be turned off for a quiet game. as a guest, your progress stays in your browser.'],
+	['can i talk to the coach out loud?', 'yes. tap the talk button and ask your question; the coach answers in text and can read it back. listening and speaking run on your own device, so your voice never leaves it, only the words. a few voice files download the first time and then stay cached. the microphone needs your permission.'],
+	['where does my voice go?', 'nowhere. speech is turned into words on your device, and only those words are sent, like a typed question. the answer is written by a language model through e4’s server and spoken on your device. without an account, e4 keeps no copy of your messages.'],
+	['what does e4 save about me?', 'as a guest, your games, settings and progress stay in your browser. if you sign in, e4 keeps your name, email, picture, progress and saved games so you can continue on another device. open your account at the top right to delete everything at once, and it is gone.'],
+	['is it okay for kids?', 'e4 is made for learners of every age. there are no ads, no ratings and no chat with strangers, the coach talks only about chess, and every message is checked by a safety model first. a child can play as a guest; an account that keeps games asks a grown-up to say yes first.'],
+	['how does the coach know what it is talking about?', 'before it answers a question about your game, the chess engine checks the position on your device, and those findings go to the coach with your question. it is told to be plain and short, and to say when it is not sure. it is a helper, not an oracle: if an explanation looks wrong, ask again.'],
+	['can i practise tactics?', 'yes. e4 has about a million puzzles from real games, filtered by theme and difficulty. ask for an easy fork puzzle in the chat and it loads onto your board, then ask why the answer works. puzzles are the fastest way to stop missing the same trick twice.'],
+	['can i use e4 from another app?', 'developers can. the public puzzle search is a free, anonymous api at /api/v1/puzzles, described in /openapi.json and summarised for agents in /llms.txt. it is read-only and rate limited to about 60 requests a minute, and no key is needed.'],
+	['what if i am stuck mid-game?', 'ask. type or say what feels wrong, and the coach looks at the board with you: what is attacked, what the last move threatened, what a good next idea is. you can also switch to hints if you would rather be nudged than told. nothing spoils the game unless you ask it to.'],
+	['does it work offline?', 'the board and the lessons keep working once the page has loaded, and the voice files stay cached. the coach needs a connection, because the answer is written by a language model on a server. if you go offline, the game carries on and you can ask again when you are back.'],
+	['what is a chess coach, really?', 'a coach is someone who watches you play and tells you what to look at, not a machine that plays better than you. e4 is built that way: it explains the position you are in, in your words, and it never takes the move for you. the goal is that you need it less each week, not more.'],
+	['how long until i get better?', 'you will notice something after one game, and real improvement in a few weeks of short, regular sessions. ten focused minutes a day beats a three-hour weekend, because chess is pattern recognition more than facts. play, ask about one mistake, try one puzzle, and stop while it is still fun.'],
+	['who makes e4?', 'angelwingscomms makes e4, and the source is public on github. it is a small, careful project: if something is broken or the coach says something wrong, opening an issue is the most useful thing you can do, and it helps the next learner too.']
+];
+
 	let hero_slot = $state<HTMLDivElement>();
 	let end_slot = $state<HTMLDivElement>();
 	let sections = $state<HTMLElement[]>([]);
@@ -164,6 +182,7 @@
 
 <Seo meta={{ t: 'e4 — learn chess by playing', d: 'play chess against a friendly computer and ask the coach about any move, by typing or out loud. free, no account needed.' }} />
 <JsonLd data={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'e4', alternateName: 'e4 chess coach', applicationCategory: 'GameApplication', applicationSubCategory: 'Chess', operatingSystem: 'Web', browserRequirements: 'requires javascript and webassembly', inLanguage: 'en', isAccessibleForFree: true, featureList: ['play chess against a friendly computer', 'a coach that explains any move in plain english', 'lessons on the pieces and rules', 'themed puzzles from about a million real games', 'voice questions and spoken answers', 'optional accounts that keep games across devices'], description: 'play chess against a friendly computer, ask about any move in plain english, and practise with a million puzzles.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, url: 'https://chess.apexlinks.org/', publisher: { '@type': 'Organization', name: 'angelwingscomms', url: 'https://github.com/angelwingscomms', sameAs: ['https://github.com/angelwingscomms/chess'] } }} />
+<JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }} />
 
 
 <main class="calm relative z-10 font-calm font-light text-haze transition-opacity duration-700 ease-calm {leaving ? 'opacity-0' : ''}">
@@ -293,5 +312,26 @@
 			<span>© {new Date().getFullYear()}</span>
 		</footer>
 	</section>
+
+<section class="relative px-[7vw] pt-[14svh] pb-[8svh]">
+	<div class="mx-auto max-w-2xl">
+		<p class="font-calm-mono text-xs tracking-[0.16em] text-mist">06 — questions</p>
+		<h2 class="mt-8 text-[clamp(2.2rem,5vw,4rem)] leading-[1.05] font-extralight tracking-[-0.03em]">the things people ask before they play.</h2>
+		<p class="mt-6 text-lg leading-relaxed text-haze/85">e4 is a free chess coach that runs in the browser. you play a friendly computer, and whenever you are curious or stuck you ask why, by typing or out loud. there are lessons for the very first moves, about a million puzzles, and no ratings, timers or pressure. it is made for beginners of every age, and it works on the phone you already have.</p>
+		<h2 class="mt-16 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.08] font-extralight tracking-[-0.03em]">how it teaches.</h2>
+		<p class="mt-5 leading-relaxed text-haze/85">most chess sites give you a rating and a game review full of symbols. e4 starts from the position you are actually in and explains it the way a friend sitting across the board would: what is being attacked, what the last move was trying to do, what to consider next. you can ask at any moment, and the answer stays short.</p>
+		<p class="mt-4 leading-relaxed text-haze/85">the computer you play is not trying to crush you. each level is a little stronger, from a friendly first opponent to a real fight, and you can change it whenever you like. the coach knows the level, so it does not assume you saw a tactic you could not have seen.</p>
+		<p class="mt-4 leading-relaxed text-haze/85">the same idea runs through the lessons and the puzzles: one position, one question, one clear answer, then the next. there are no timers, no streaks to lose and no score to protect. progress is saved quietly so you can pick it up on the same board later, on the same device or, with an account, on any of them.</p>
+		<dl class="mt-12 divide-y divide-haze/10">
+			{#each faq as [q, a] (q)}
+				<div class="py-7">
+					<dt class="text-xl font-light tracking-[-0.01em] text-haze">{q}</dt>
+					<dd class="mt-3 leading-relaxed text-haze/80">{a}</dd>
+				</div>
+			{/each}
+		</dl>
+		<p class="mt-10 text-lg leading-relaxed text-haze/85">more in the <a href="/guides" class="text-glow hover:underline">guides</a>: the rules, how the pieces move, openings, tactics, improving, chess for kids and solving puzzles. or open <a href="/i" class="text-glow hover:underline">the board</a> and make your first move.</p>
+	</div>
+</section>
 </main>
 
