@@ -1,5 +1,6 @@
 import { PUBLIC_DOMAIN } from '$env/static/public';
 import { home_md } from '$lib/md/home';
+import { limit_headers } from '$lib/server/limit';
 import { decode_session, SESSION_COOKIE_DELETE } from '$lib/server/session';
 import type { Handle } from '@sveltejs/kit';
 
@@ -41,6 +42,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	for (const [k, v] of Object.entries(SAFE)) res.headers.set(k, v);
 	// the home page has two representations, so caches must key on Accept
 	if (url.pathname === '/') res.headers.set('Vary', 'Accept');
+	// every api answer declares the request budget, whatever the method or status
+	if (url.pathname.startsWith('/api/')) {
+		for (const [k, v] of Object.entries(limit_headers)) res.headers.set(k, v);
+		if (res.status === 429) res.headers.set('Retry-After', '60');
+	}
 	// point agents and tools at the machine-readable descriptions of this site
 	if ((res.headers.get('content-type') ?? '').includes('text/html')) {
 		res.headers.append('Link', `<${PUBLIC_DOMAIN}/openapi.json>; rel="service-desc"; type="application/openapi+json"`);
