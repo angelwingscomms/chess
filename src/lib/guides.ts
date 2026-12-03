@@ -196,6 +196,87 @@ export const guides: guide[] = [
 				]
 			]
 		]
+	},
+	{
+		slug: 'chess-for-kids',
+		t: 'chess for kids: how to start, what to expect, and why it helps',
+		d: 'a parent-friendly guide to teaching a child chess: when to start, what to teach first, how long to play, and how to keep it fun.',
+		date: '2026-12-03',
+		updated: '2026-12-03',
+		lede: 'children learn chess the way they learn most things: by playing, with someone patient beside them. the rules can wait until they come up.',
+		s: [
+			[
+				'when to start',
+				[
+					'most children can start around four or five with just the board and the pieces, and can play a full game by six or seven. there is no rush. the goal at first is not a correct game, it is the feeling that the board is a place to explore.',
+					'start with a few pieces, not all of them: a king, a few pawns and a rook. add pieces as they ask.'
+				]
+			],
+			[
+				'what to teach first',
+				[
+					'1) how each piece moves, one at a time. 2) what check means. 3) how to win: checkmate. everything else, castling, en passant, draws, can wait weeks.',
+					'use short sessions, ten to twenty minutes. stop while it is still fun, not when they are tired.'
+				]
+			],
+			[
+				'keep it fun',
+				[
+					'let them take moves back, set up funny positions, and play with a friendly computer that never sighs. praise the thinking, not the winning: "you noticed your knight could jump" beats "good job".',
+					'puzzles are perfect for kids because they are short and have a clear win. e4 matches puzzles to a level and explains the answer in plain words, out loud if they prefer.'
+				]
+			],
+			[
+				'a safe place to play online',
+				[ 'e4 has no ads, no ratings and no chat with strangers, and the coach talks only about chess. a child can play and learn as a guest, and an account that keeps games needs a grown-up to say yes first.' ]
+			]
+		],
+		faq: [
+			['at what age can a child play chess?', 'around five for the pieces and around seven for a full game. younger children enjoy moving the pieces and solving easy puzzles long before they can play a complete game.'],
+			['does chess make kids smarter?', 'studies show small gains in problem solving and patience, but the honest answer is that chess is a good habit of thinking: plan, check, try again. the fun has to come first or none of that happens.'],
+			['can kids play on e4 without an account?', 'yes. a guest can play, take lessons and talk to the coach. an account only saves games across devices, and e4 asks a grown-up before one is made.']
+		]
+	},
+	{
+		slug: 'how-to-solve-chess-puzzles',
+		t: 'how to solve chess puzzles (and why they make you better)',
+		d: 'a simple method for solving chess puzzles: read the position, look for checks, captures and threats, then check your candidate move before you play it.',
+		date: '2026-12-03',
+		updated: '2026-12-03',
+		lede: 'a puzzle is a game in miniature with one best move. the habit you build solving it is the same habit that finds tactics in real games.',
+		s: [
+			[
+				'read before you look for a move',
+				[
+					'count the material, find the kings, and ask whose turn it is. puzzles are usually the mover’s turn, and the answer is often a forcing move. noticing that black’s king has no escape squares is half the solution.'
+				]
+			],
+			[
+				'look in a fixed order',
+				[
+					'checks, captures, threats, in that order. for each one, calculate the reply. if the opponent has an obvious refutation, the move is not the answer, however pretty it looks.',
+					'this order is not a personality trait of strong players; it is a checklist that stops you from missing the boring move that wins.'
+				]
+			],
+			[
+				'calculate one move deeper',
+				[
+					'for your best-looking move, ask: what is the opponent’s best answer, and then what? many puzzle misses are second moves, not first ones. the line is usually two or three moves long, no more.'
+				]
+			],
+			[
+				'train by theme',
+				[
+					'random puzzles build general pattern recognition, but themed sets build a named pattern faster. on e4 you can ask for fork, pin, back rank or mate puzzles at your level, and then ask the coach why the solution works.',
+					'the rating of a puzzle is a difficulty, not a measure of you. if you miss one, the explanation is the training.'
+				]
+			]
+		],
+		faq: [
+			['why do i miss easy puzzles?', 'usually because you moved before naming the opponent’s threat. force yourself to say what their last move attacked before you choose yours.'],
+			['should i look at the answer when i am stuck?', 'after a real attempt, yes. read the explanation, then reset and solve it yourself. the second solve is what makes it stick.'],
+			['are puzzles better than playing?', 'they teach different things. puzzles sharpen tactics; games teach plans, patience and the consequences of your own moves. do both, and review your games.']
+		]
 	}
 ];
 

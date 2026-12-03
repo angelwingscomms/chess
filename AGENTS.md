@@ -58,6 +58,10 @@ Update this file whenever you discover a repo-specific fact an agent would likel
 - OG image auto-generated via `/og?t=TITLE`
 - Canonical URL from `PUBLIC_DOMAIN` env var + path; override via `c` key only if needed
 - `SeoMeta` type in `src/lib/types/seo.ts`
+- The layout sets no `<Seo>`: every page sets its own, or the head gets two titles, descriptions and canonicals
+- `JsonLd.svelte` injects the whole script tag with `{@html}`: a script's content is raw text in svelte, so `{@html json}` inside it prints literally
+- Agent surfaces: `/index.md` (the home page as markdown, also served on `/` for `Accept: text/markdown`), `/llms.txt` and `/llms-full.txt`, `/.well-known/api-catalog` (RFC 9727), `/openapi.json`, `/feed.xml`, and `Link` headers pointing at them (`src/hooks.server.ts`)
+- Long-form pages live in `src/lib/guides.ts`, served by `/guides` and `/guides/[slug]`, and are added to the sitemap and feed automatically
 
 # AI Chat
 
