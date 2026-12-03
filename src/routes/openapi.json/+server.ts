@@ -52,12 +52,41 @@ export const GET: RequestHandler = () => {
 			contact: { name: 'e4 support', url: 'https://github.com/angelwingscomms/chess/issues' }
 		},
 		servers: [{ url: PUBLIC_DOMAIN, description: 'production' }],
-		tags: [{ name: 'puzzles', description: 'Training positions from real games' }],
+		tags: [
+			{ name: 'puzzles', description: 'Training positions from real games' },
+			{ name: 'account', description: 'The optional signed-in player' }
+		],
 		paths: {
 			'/api/v1/puzzles': { post: puzzle_search },
+			'/api/v1/me': {
+				get: {
+					operationId: 'me',
+					summary: 'The player behind a bearer token',
+					description: 'Returns the e4 identity and scopes of an OAuth access token. This is the one protected endpoint; the public puzzle API needs no token.',
+					tags: ['account'],
+					security: [{ oauth: ['profile'] }],
+					responses: {
+						'200': { description: 'The token holder', content: { 'application/json': { schema: { type: 'object', properties: { user: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, email: { type: ['string', 'null'] }, picture: { type: ['string', 'null'] } } }, scopes: { type: 'array', items: { type: 'string' } } } } } } },
+						'401': { description: 'Missing or invalid token', headers: { 'WWW-Authenticate': { schema: { type: 'string' }, description: 'Bearer with resource_metadata' } }, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } }
+					}
+				}
+			},
 			'/api/puzzles': { post: { ...puzzle_search, operationId: 'search_puzzles_unversioned', deprecated: true, description: 'The unversioned alias of /api/v1/puzzles. Use the v1 path.' } }
 		},
 		components: {
+			securitySchemes: {
+				oauth: {
+					type: 'oauth2',
+					description: 'Authorization code with PKCE. Metadata: /.well-known/oauth-authorization-server. Protected resource: /.well-known/oauth-protected-resource.',
+					flows: {
+						authorizationCode: {
+							authorizationUrl: `${PUBLIC_DOMAIN}/oauth/authorize`,
+							tokenUrl: `${PUBLIC_DOMAIN}/oauth/token`,
+							scopes: { profile: 'Read your e4 name, email and picture', 'puzzles:read': 'Search the public puzzle api' }
+						}
+					}
+				}
+			},
 			headers: {
 				RateLimitPolicy: { description: 'The request budget: 60 requests per 60 seconds per address', schema: { type: 'string' } }
 			},

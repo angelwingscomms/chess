@@ -48,7 +48,10 @@ export const info: Record<string, info_page> = {
 			['reference', 'the full machine-readable description is the openapi 3.1 document at /openapi.json. every operation has an operationId, a description, typed parameters and response schemas, so it can be loaded directly as tools for function calling. a summary for language models is at /llms.txt.'],
 			['errors', 'every api error is json with a stable shape. unknown api paths return 404 with code, message and hint fields. the puzzle search returns 400 when the body is invalid, 429 when a caller sends too much, and 500 if the search itself fails; in each case puzzles is an empty list, so callers can always read it.', `{"code":"not_found","message":"No API route at /api/x.","hint":"See /openapi.json for the public endpoints."}`],
 			['authentication and limits', 'the public api is read-only and anonymous. account features use a session cookie from google sign-in and are not part of the public api. each address gets about 60 requests a minute; past that the search answers 429 until the minute is up. there is no sandbox, because nothing in the public api changes data.'],
-			['versioning', 'the api is version 1.0.0. breaking changes will get a new version in /openapi.json and a note on this page before the old shape is removed.']
+			['versioning', 'the api is version 1.0.0. the versioned path is /api/v1/puzzles, and /api/puzzles stays as the unversioned alias. breaking changes get a new version segment in /openapi.json and a note on this page before the old shape is removed.'],
+			['command line', 'the puzzle search is also a small cli, with no dependencies. it prints the position, the solution and the rating, or the raw json with --json.', `npx --yes github:angelwingscomms/chess puzzles --theme fork --min 800 --n 3
+npx --yes github:angelwingscomms/chess info`],
+			['oauth for apps', 'an app or agent that wants to act as a signed-in player can use the oauth 2.0 authorization code flow with pkce. the metadata is at /.well-known/oauth-authorization-server, the protected resource at /.well-known/oauth-protected-resource, and the scopes are profile and puzzles:read. the public puzzle api needs no token at all, and anonymous use stays the default.']
 		]
 	}
 };
