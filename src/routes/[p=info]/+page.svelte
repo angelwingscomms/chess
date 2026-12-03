@@ -19,5 +19,6 @@
 	{/each}
 	<nav class="mt-16 flex flex-wrap gap-5 font-calm-mono text-xs tracking-[0.14em] text-mist">
 		{#each Object.entries(info) as [k, v] (k)}<a href="/{k}" class="hover:text-haze">{v.t}</a>{/each}
+		<a href="/guides" class="hover:text-haze">guides</a>
 	</nav>
 </main>
