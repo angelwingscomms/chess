@@ -9,7 +9,7 @@
 	import { calm } from '$lib/landing/calm.svelte';
 	import { get_learn_state } from './learn_context.svelte';
 	import SpeakerIcon from '$lib/components/icons/speaker-icon.svelte';
-	import { ra, read_aloud, stop_reading, vc } from '$lib/voice/call.svelte';
+	import { ra, read_aloud, stop_reading, vc } from '$lib/voice/phonic.svelte';
 	import { onDestroy } from 'svelte';
 	onDestroy(stop_reading);
 	let { hello = 'ask me anything about chess, even “how does the knight move?”', placeholder = 'ask your coach anything…' }: { hello?: string; placeholder?: string } = $props();

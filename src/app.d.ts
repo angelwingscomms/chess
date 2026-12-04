@@ -4,7 +4,7 @@ declare global {
 			user: import('$lib/server/session').SessionUser | null;
 		}
 		interface Platform {
-			env: { PUZ: D1Database; DB: D1Database; LIMIT?: import('@cloudflare/workers-types').RateLimit };
+			env: { PUZ: D1Database; DB: D1Database; LIMIT?: import('@cloudflare/workers-types').RateLimit; PHONIC?: import('@cloudflare/workers-types').SecretsStoreSecret };
 			context: { waitUntil(promise: Promise<unknown>): void };
 			caches: CacheStorage;
 		}

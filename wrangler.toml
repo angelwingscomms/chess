@@ -33,6 +33,11 @@ binding = "DB"
 database_name = "e4"
 database_id = "a30bed2e-4f65-4a9d-a0f5-6eab3df9295f"
 
+[[secrets_store_secrets]]
+binding = "PHONIC"
+store_id = "45748cb1c67946df943075fa14cb8815"
+secret_name = "PHONIC"
+
 # per-ip budgets for the coach chat and the puzzle search (src/lib/server/limit.ts)
 [[ratelimits]]
 name = "LIMIT"

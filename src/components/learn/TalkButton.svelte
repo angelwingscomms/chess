@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { vc } from '$lib/voice/call.svelte';
+	import { vc } from '$lib/voice/phonic.svelte';
 	import { get_learn_state } from './learn_context.svelte';
 	const s = get_learn_state();
 

@@ -66,7 +66,7 @@ Update this file whenever you discover a repo-specific fact an agent would likel
 
 # AI Chat
 
-- One coach brain: `/chess/learn/chat` (Groq only). The server builds the instructions (`src/lib/coach/prompts.ts`) and ignores any system message a client sends; models are the allowlist in `src/lib/coach/models.ts`; `read_messages` caps 40 messages × 4000 chars; 4 tool steps; per-IP rate limit `LIMIT` in wrangler.toml (`src/lib/server/limit.ts`, also on `/api/puzzles`). Errors reach the player as one friendly line, never a stack.
+- One coach brain: the coach prompt is shared by Phonic (browser, websocket) and `/chess/learn/chat` (Groq, the fallback). The server builds the instructions (`src/lib/coach/prompts.ts`) and ignores any system message a client sends; models are the allowlist in `src/lib/coach/models.ts`; `read_messages` caps 40 messages × 4000 chars; 4 tool steps; per-IP rate limit `LIMIT` in wrangler.toml (`src/lib/server/limit.ts`, also on `/api/puzzles`). Errors reach the player as one friendly line, never a stack.
 - Grounding: before a game question, the browser runs Stockfish (`check_position` in engine.ts, one warm worker, 1.2 s) and `check_words` (`src/lib/coach/facts.ts`) puts the best move, its line and who is ahead into `d.e` ("computer check"). The prompt says it is always right and allows "not sure". Measured 2026-11-20: 10/10 puzzle answers right with it, 7/10 without.
 - Easy levels play random moves; `LearnEngine.random` marks them and `d.n` tells the coach it was a deliberate mistake.
 - The player is whoever the computer isn't (`LearnState.me`); never assume white.
@@ -76,9 +76,12 @@ Update this file whenever you discover a repo-specific fact an agent would likel
 
 # Voice
 
-- No cloud voice. `src/lib/voice/` is copied from `~/i/me/rope` (Ed's own): conformer STT and Kitten TTS 2 Pico (voice Eleanor) run in the browser on ONNX Runtime Web; files in `static/speech/1` (~35 MB, cached a year via root `_headers`, versioned by folder). Only the words go to the coach. Gemini Live was removed: Google's terms forbid apps likely used by under-18s.
-- TTS is Kitten TTS 2 Pico (Apache 2.0, voice Eleanor, Ed's on-device pick until something better).
-- `start_call(ask, fail)`; `vc` holds the state ('l' loading with `g` progress, 'h' listening, 't' thinking, 's' speaking). Spoken turns go through `send_chess_chat(q, '', false, true)`.
+- Phonic speech-to-speech is the voice. One websocket session (`src/lib/voice/phonic.svelte.ts`) serves both the live call and the text chat; in text chat the audio is generated but not played (gain 0), and only its transcriptions appear as chat text. Ed approved this reversal of the earlier under-18 cloud-voice decision (Gemini Live was removed for that reason).
+- The browser no longer runs STT or TTS: the onnx workers and `static/speech` (~53 MB) are gone.
+- Session tokens come from `/api/voice/phonic/key` (`src/lib/server/phonic_token.ts`), minted from the `PHONIC` secrets-store binding. Without it (local dev) the route answers 503 and a pasted key in settings is used instead; it stays in localStorage `e4_phonic_key`.
+- The coach's board tools (`find_puzzles`, `set_state`, `undo_move`) are declared over the websocket (`src/lib/voice/phonic_config.ts`) and run in the browser (`learn_context.svelte.ts`, `phonic_tool`).
+- Groq stays as the fallback coach when Phonic cannot connect. `vc` holds the call state ('l' loading, 'h' listening, 't' thinking, 's' speaking); `ra` holds read-aloud.
+- The Phonic path runs in the browser, so it skips the server's coach guard and usage/balance accounting; only the Groq fallback (`/chess/learn/chat`) has those.
 
 # Git Workflow
 
@@ -90,7 +93,7 @@ Update this file whenever you discover a repo-specific fact an agent would likel
 - All secrets via `$env/static/private` or `$env/dynamic/private`
 - Public vars via `$env/static/public` (currently only `PUBLIC_DOMAIN`)
 - `.env*` gitignored; sample vars in `wrangler.toml`
-- Secrets are read at runtime (`$env/dynamic/private`), never baked into the build: `SECRET`, `GROQ`, `GOOGLE_ID`, `GOOGLE_SECRET`, `QDRANT_URL`, `QDRANT_KEY`, `PAYSTACK_SECRET_KEY*`. A local build needs only `PUBLIC_DOMAIN` in `.env`. Test with real secrets on a preview: `pnpm build && env -u CLOUDFLARE_API_TOKEN pnpm exec wrangler versions upload` (prints a private preview URL, production untouched).
+- Secrets are read at runtime (`$env/dynamic/private`), never baked into the build: `SECRET`, `GROQ`, `GOOGLE_ID`, `GOOGLE_SECRET`, `QDRANT_URL`, `QDRANT_KEY`, `PAYSTACK_SECRET_KEY*`. `PHONIC` is a Cloudflare secrets-store binding (wrangler.toml). A local build needs only `PUBLIC_DOMAIN` in `.env`. Test with real secrets on a preview: `pnpm build && env -u CLOUDFLARE_API_TOKEN pnpm exec wrangler versions upload` (prints a private preview URL, production untouched).
 - Session cookie is host-only on `e4.apexlinks.org` and `chess.apexlinks.org`. `COOKIE_DOMAIN=.beeeproject.com` only applies on beee hosts.
 
 # Design System

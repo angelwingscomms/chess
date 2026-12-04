@@ -5,7 +5,7 @@
 	import SpeakerOffIcon from '$lib/components/icons/speaker-off-icon.svelte';
 	import VideoIcon from '$lib/components/icons/video-icon.svelte';
 	import XIcon from '$lib/components/icons/x-icon.svelte';
-	import { vc } from '$lib/voice/call.svelte';
+	import { vc } from '$lib/voice/phonic.svelte';
 	import { get_learn_state } from './learn_context.svelte';
 	import { glass, lit } from './ui';
 	const s = get_learn_state();

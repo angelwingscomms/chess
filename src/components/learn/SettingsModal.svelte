@@ -151,6 +151,10 @@
 							<span class="flex items-center justify-between text-sm text-haze/85">groq key<a class="text-xs text-mist underline-offset-2 hover:text-glow hover:underline" href="https://console.groq.com/keys" target="_blank" rel="noreferrer"><span class="text-mist">get one</span></a></span>
 							<input type="password" bind:value={s.groq_api_key} placeholder="gsk_…" class={field} />
 						</label>
+						<label class="grid gap-2">
+							<span class="flex items-center justify-between text-sm text-haze/85">phonic key<a class="text-xs text-mist underline-offset-2 hover:text-glow hover:underline" href="https://phonic.ai" target="_blank" rel="noreferrer"><span class="text-mist">get one</span></a></span>
+							<input type="password" bind:value={s.phonic_api_key} placeholder="only needed when the server has no voice key" class={field} />
+						</label>
 					</div>
 				</details>
 			</div>

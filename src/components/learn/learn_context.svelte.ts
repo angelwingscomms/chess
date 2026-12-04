@@ -10,13 +10,14 @@ import { board_note, type ChatData } from '$lib/coach/context';
 import { check_words } from '$lib/coach/facts';
 import { pick_model } from '$lib/coach/models';
 import { coach_prompt } from '$lib/coach/prompts';
-import { call_audio, end_call, say, start_call, toggle_mic as flip_mic, toggle_speaker as flip_speaker, vc } from '$lib/voice/call.svelte';
+import { call_audio, end_call, phonic_system, phonic_turn, say, set_phonic_hooks, set_phonic_vibe, start_call, toggle_mic as flip_mic, toggle_speaker as flip_speaker, vc } from '$lib/voice/phonic.svelte';
 import { arm_puzzle, end_puzzle, main_theme, offer_puzzles, pz, start_puzzle, theme_words } from './puzzle.svelte';
 import { words, type Sess } from '$lib/sessions';
 import { close_lessons, lesson_data, lesson_suggestions, ls } from './lesson.svelte';
 import { end_watch, look, undo_watch, watch_move, wt } from './watch.svelte';
 import { game_done } from '$lib/progress.svelte';
 import type { ChatContext, ChatUsage, ChatMsg } from './types';
+import type { Puzzle } from '$lib/types/puzzle';
 import { getContext, setContext } from 'svelte';
 
 const SORRY = 'the coach couldn’t answer just now. try again in a moment.';
@@ -93,6 +94,7 @@ export class LearnState {
 	auto_hint = $state(browser && localStorage.getItem('auto_hint') === 'true');
 	hint_on_start = $state(browser && localStorage.getItem('hint_on_start') === 'true');
 	groq_api_key = $state(browser && localStorage.getItem('groq_api_key') || '');
+	phonic_api_key = $state(browser && localStorage.getItem('e4_phonic_key') || '');
 	quiet = $state(browser && localStorage.getItem('quiet') === 'true');
 	show_dests = $state(!browser || localStorage.getItem('e4_dots') !== '0');
 
@@ -138,6 +140,7 @@ export class LearnState {
 	list_n = 0;
 	// the chess computer's words per position, so a second question about it waits for nothing
 	#checks = new Map<string, string>();
+	#found_puzzles: Puzzle[] = [];
 	#redoing = false;
 	#initial_resume: Promise<void> | undefined;
 
@@ -157,6 +160,7 @@ export class LearnState {
 		$effect(() => { if (browser) localStorage.setItem('hint_on_start', String(this.hint_on_start)); });
 		$effect(() => { if (browser) localStorage.setItem('e4_warn', this.warn ? '1' : '0'); });
 		$effect(() => { if (browser) localStorage.setItem('groq_api_key', this.groq_api_key); });
+		$effect(() => { if (browser) localStorage.setItem('e4_phonic_key', this.phonic_api_key); });
 		$effect(() => { if (browser) localStorage.setItem('explain_model', this.model); });
 		$effect(() => { if (browser) localStorage.setItem('quiet', String(this.quiet)); });
 		$effect(() => { if (browser) localStorage.setItem('e4_dots', this.show_dests ? '1' : '0'); });
@@ -173,6 +177,14 @@ export class LearnState {
 			this.chat_messages.length;
 			this.chat_queue.length;
 			requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+		});
+
+		set_phonic_hooks({
+			on_user_text: (t) => this.phonic_user_text(t),
+			on_assistant_text: (t) => this.phonic_assistant_text(t),
+			on_tool: (n, a) => this.phonic_tool(n, a),
+			on_listening: () => this.push_board_context(),
+			on_error: (m) => this.add_toast(m, 'e')
 		});
 
 		// a call belongs to this board, so it ends with it
@@ -533,9 +545,9 @@ export class LearnState {
 		const d = this.build_chat_data(h);
 		this.chat_messages = [...this.chat_messages, { role: 'user', content: user_msg, d }];
 		if (clear) this.chat_input = '';
-		await this.execute_chat(voice);
+		const spoke = await this.execute_chat(voice);
 		// a typed question during a call gets a spoken answer too, unless the coach only talks when talked to
-		if (!voice && this.recording && !this.quiet) {
+		if (!spoke && !voice && this.recording && !this.quiet) {
 			const last = this.chat_messages.at(-1);
 			if (last?.role === 'assistant' && last.content) say(last.content);
 		}
@@ -552,7 +564,80 @@ export class LearnState {
 		return this.#checks.get(fen)!;
 	}
 
-	async execute_chat(voice = false) {
+	// the board as phonic should see it, with the computer's check when it is already known
+	board_context(d: ChatData = this.build_chat_data()) {
+		const e = d.f ? this.#checks.get(d.f) : '';
+		return board_note('', e ? { ...d, e } : d).trim();
+	}
+
+	push_board_context() {
+		if (!this.recording) return;
+		const note = this.board_context();
+		if (note) phonic_system(note);
+	}
+
+	phonic_user_text(text: string) {
+		if (text) this.chat_messages = [...this.chat_messages, { role: 'user', content: text }];
+	}
+
+	phonic_assistant_text(text: string) {
+		const last = this.chat_messages.at(-1);
+		if (last?.role === 'assistant') {
+			this.chat_messages[this.chat_messages.length - 1] = { ...last, content: last.content + text };
+			this.chat_messages = this.chat_messages;
+		} else {
+			this.chat_messages = [...this.chat_messages, { role: 'assistant', content: text }];
+		}
+	}
+
+	async phonic_tool(name: string, args: Record<string, unknown>) {
+		if (name === 'find_puzzles') {
+			const res = await fetch('/api/puzzles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+			const d = (await res.json().catch(() => ({ puzzles: [] }))) as { puzzles?: Puzzle[]; error?: string };
+			this.#found_puzzles = d.puzzles ?? [];
+			return d;
+		}
+		if (name === 'set_state') {
+			try {
+				const fen = new ChessJS(String(args.fen ?? '').trim()).fen();
+				const key = fen.split(' ').slice(0, 4).join(' ');
+				const puzzle = this.#found_puzzles.find((z) => z.f.split(' ').slice(0, 4).join(' ') === key);
+				this.set_board(fen, puzzle);
+				return { valid: true, fen };
+			} catch {
+				return { valid: false, error: 'Invalid FEN' };
+			}
+		}
+		if (name === 'undo_move') {
+			this.undoMove();
+			return { undone: true };
+		}
+		return { error: `unknown tool: ${name}` };
+	}
+
+	// text chat through phonic; false means it could not connect and groq should answer instead
+	async phonic_chat(ac: AbortController, b: 'a' | 's', voice: boolean) {
+		const last = this.chat_messages.at(-1);
+		if (last?.role !== 'user') return false;
+		set_phonic_vibe(this.vibe === 'socratic' ? 's' : 'a');
+		try {
+			await phonic_turn({
+				system: this.board_context(last.d) || undefined,
+				user: last.content,
+				vibe: b,
+				voice: voice || this.recording,
+				muted: !voice && this.recording && this.quiet,
+				signal: ac.signal
+			});
+			return true;
+		} catch (e) {
+			if (e instanceof DOMException && e.name === 'AbortError') return true;
+			if (e instanceof Error && e.message === 'voice unavailable') return false;
+			throw e;
+		}
+	}
+
+	async execute_chat(voice = false): Promise<boolean> {
 		const sent_context = this.current_chat_context();
 		this.chat_loading = true;
 		const ac = new AbortController();
@@ -562,12 +647,14 @@ export class LearnState {
 			const d = last?.role === 'user' ? last.d : undefined;
 			if (d?.f && !d.l && !d.e && !this.gameOver && d.f !== START) {
 				const e = await this.check(d.f);
-				if (ac.signal.aborted) return;
+				if (ac.signal.aborted) return true;
 				if (e) last!.d = { ...d, e };
 			}
 			const b = this.vibe === 'socratic' ? 's' : 'a';
-			if (this.groq_api_key.trim()) await this.send_direct_generation(ac, b, voice);
-			else {
+			const spoke = await this.phonic_chat(ac, b, voice);
+			if (ac.signal.aborted) return true;
+			if (!spoke && this.groq_api_key.trim()) await this.send_direct_generation(ac, b, voice);
+			else if (!spoke) {
 				const res = await fetch('/chess/learn/chat', {
 					method: 'POST',
 					body: JSON.stringify({ x: this.chat_messages.map((m) => ({ r: m.role, c: m.content, d: m.d })), m: this.model, b, v: voice ? 1 : 0 }),
@@ -578,8 +665,9 @@ export class LearnState {
 			}
 			this.successful_context = sent_context;
 			this.save_game_debounced();
+			return spoke;
 		} catch (e) {
-			if (e instanceof DOMException && e.name === 'AbortError') return;
+			if (e instanceof DOMException && e.name === 'AbortError') return true;
 			console.error('[chat]', e);
 			const msg = e instanceof Error && e.name === 'coach' ? e.message : SORRY;
 			const last = this.chat_messages[this.chat_messages.length - 1];
@@ -589,12 +677,32 @@ export class LearnState {
 			} else {
 				this.chat_messages = [...this.chat_messages, { role: 'assistant', content: msg }];
 			}
+			return false;
 		} finally {
 			this.chat_loading = false;
 			this.chat_abort = null;
 		}
 	}
 
+
+	set_board(fen: string, offered?: Puzzle) {
+		close_lessons();
+		if (offered) offer_puzzles([offered]);
+		const puzzle = arm_puzzle(fen);
+		this.fen = fen;
+		if (this.chessRef) this.chessRef.load(fen);
+		this.history = [];
+		this.moveNum = 0;
+		this.gameOver = false;
+		this.resultMsg = '';
+		this.hideHints(true);
+		this.last_user_move = '';
+		this.last_ai_move = '';
+		this.redo_stack = [];
+		this.board_history = [...this.board_history.slice(0, this.board_history_idx + 1), fen];
+		this.board_history_idx = this.board_history.length - 1;
+		if (puzzle) start_puzzle(puzzle);
+	}
 
 	apply_chat_event(raw: string) {
 		const lines = raw.split(/\r?\n/);
@@ -628,22 +736,7 @@ export class LearnState {
 			return true;
 		}
 		if (name === 'board' && typeof msg.f === 'string') {
-			close_lessons();
-			if (msg.p) offer_puzzles([msg.p]);
-			const puzzle = arm_puzzle(msg.f);
-			this.fen = msg.f;
-			if (this.chessRef) this.chessRef.load(msg.f);
-			this.history = [];
-			this.moveNum = 0;
-			this.gameOver = false;
-			this.resultMsg = '';
-			this.hideHints(true);
-			this.last_user_move = '';
-			this.last_ai_move = '';
-			this.redo_stack = [];
-			this.board_history = [...this.board_history.slice(0, this.board_history_idx + 1), msg.f];
-			this.board_history_idx = this.board_history.length - 1;
-			if (puzzle) start_puzzle(puzzle);
+			this.set_board(msg.f, msg.p);
 			return true;
 		}
 		return false;
@@ -983,20 +1076,14 @@ export class LearnState {
 
 	}
 
-	// talk: the call listens and speaks in the browser (lib/voice), and its questions go to the same coach as typed ones
+	// talk: phonic listens and speaks on the same session the text chat uses, and its questions reach the same coach
 	toggle_voice() {
 		if (vc.s) {
 			this.screen_media_recorder?.stop();
 			return end_call();
 		}
-		void start_call((q) => this.voice_ask(q), (msg) => this.add_toast(msg, 'e'));
-	}
-
-	async voice_ask(q: string) {
-		while (this.chat_loading) await new Promise((r) => setTimeout(r, 100));
-		const n = this.chat_messages.length;
-		await this.send_chess_chat(q, '', false, true);
-		return this.chat_messages.slice(n).findLast((m) => m.role === 'assistant')?.content ?? '';
+		set_phonic_vibe(this.vibe === 'socratic' ? 's' : 'a');
+		void start_call((msg) => this.add_toast(msg, 'e'));
 	}
 
 	toggle_mic() {

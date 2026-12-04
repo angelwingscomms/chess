@@ -10,7 +10,7 @@ const SAFE = {
 	'X-Frame-Options': 'DENY',
 	'Referrer-Policy': 'strict-origin-when-cross-origin',
 	'Permissions-Policy': 'microphone=(self), display-capture=(self), camera=(), geolocation=()',
-	// cross-origin isolation, so phonon's threaded wasm can use every core; credentialless keeps no-cors images working
+	// cross-origin isolation, so the engine's threaded wasm can use every core; credentialless keeps no-cors images working
 	'Cross-Origin-Opener-Policy': 'same-origin',
 	'Cross-Origin-Embedder-Policy': 'credentialless'
 };
