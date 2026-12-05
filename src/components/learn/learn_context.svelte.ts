@@ -143,6 +143,7 @@ export class LearnState {
 	// the chess computer's words per position, so a second question about it waits for nothing
 	#checks = new Map<string, string>();
 	#found_puzzles: Puzzle[] = [];
+	#user_msg = -1;
 	#redoing = false;
 	#initial_resume: Promise<void> | undefined;
 
@@ -579,10 +580,22 @@ export class LearnState {
 	}
 
 	phonic_user_text(text: string) {
-		if (text) this.chat_messages = [...this.chat_messages, { role: 'user', content: text }];
+		if (!text) return;
+		const prev = this.chat_messages[this.#user_msg];
+		// phonic streams one turn's words in pieces, so they all go into one message
+		if (prev?.role === 'user') {
+			const sep = /^[.,!?;:'’)\]]/.test(text) ? '' : ' ';
+			const msgs = [...this.chat_messages];
+			msgs[this.#user_msg] = { ...prev, content: prev.content + sep + text };
+			this.chat_messages = msgs;
+			return;
+		}
+		this.chat_messages = [...this.chat_messages, { role: 'user', content: text }];
+		this.#user_msg = this.chat_messages.length - 1;
 	}
 
 	phonic_assistant_text(text: string) {
+		this.#user_msg = -1;
 		const last = this.chat_messages.at(-1);
 		if (last?.role === 'assistant') {
 			this.chat_messages[this.chat_messages.length - 1] = { ...last, content: last.content + text };

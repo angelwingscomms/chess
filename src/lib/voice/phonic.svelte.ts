@@ -242,7 +242,8 @@ function handle(msg: any) {
 			if (!discard) {
 				if (msg.text) {
 					if (turn) turn.text += msg.text;
-					if (!turn?.quiet_text) hooks.on_assistant_text?.(msg.text);
+					// a read-aloud is the only silent transcript: its text is already on screen
+					if (ra.k < 0) hooks.on_assistant_text?.(msg.text);
 				}
 				play(msg.audio);
 			}
