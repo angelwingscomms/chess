@@ -63,6 +63,8 @@ export function phonic_config(o: PhonicConfig) {
 		...(o.welcome_message ? { welcome_message: o.welcome_message } : {}),
 		input_format: 'pcm_16000',
 		output_format: 'pcm_24000',
+		// the default 60 s idle close lands mid-answer too often; the socket is reconnected on demand anyway
+		websocket_timeout_sec: 300,
 		tools: phonic_tools(o.tools ?? COACH_TOOLS)
 	};
 }

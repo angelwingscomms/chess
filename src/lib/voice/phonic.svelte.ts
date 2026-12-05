@@ -40,6 +40,9 @@ type Turn = {
 	text: string;
 	muted: boolean;
 	quiet_text: boolean;
+	finishing: boolean;
+	retry?: () => boolean;
+	tries?: number;
 	timer?: ReturnType<typeof setTimeout>;
 };
 
@@ -152,29 +155,28 @@ function settle_now(e?: Error) {
 	idle();
 }
 
-// a message after finished_speaking (a tool call, a final clause) means the turn is still going
+// a message after finished_speaking (a tool call, a final clause) means the turn is still going:
+// push the settle timer out again instead of dropping it, or the turn would hang forever
 function arm() {
-	const t = turn;
-	if (!t?.timer) return;
-	clearTimeout(t.timer);
-	t.timer = undefined;
+	if (turn?.finishing) settle();
 }
 
 // the server may still send more after finished_speaking, so give it a beat before closing the turn
 function settle() {
 	const t = turn;
 	if (!t) return;
+	t.finishing = true;
 	if (t.timer) clearTimeout(t.timer);
 	t.timer = setTimeout(() => {
 		if (turn === t) settle_now();
-	}, 250);
+	}, 1000);
 }
 
 function begin(muted: boolean, quiet_text: boolean, signal: AbortSignal | undefined, send_msg: () => boolean) {
 	// a new turn replaces the old one, so the old promise settles instead of hanging forever
 	if (turn) settle_now();
 	return new Promise<string>((resolve, reject) => {
-		const t: Turn = { resolve, reject, text: '', muted, quiet_text };
+		const t: Turn = { resolve, reject, text: '', muted, quiet_text, finishing: false, retry: send_msg };
 		turn = t;
 		discard = false;
 		signal?.addEventListener(
@@ -297,7 +299,19 @@ function drop(socket?: WebSocket) {
 	ws = null;
 	ready = false;
 	config_sent = false;
-	settle_now(new Error('voice connection lost'));
+	const t = turn;
+	// an idle socket is closed by the server (4506): a turn that sent its message but heard nothing
+	// yet is sent again on a fresh connection instead of failing the answer
+	if (t && !t.text && t.retry && !vc.s && !t.tries) {
+		t.tries = 1;
+		clearTimeout(reconnect_timer);
+		reconnect_timer = setTimeout(() => {
+			void connect().then((ok) => {
+				if (turn !== t) return;
+				if (!ok || !t.retry!()) settle_now(new Error('voice connection lost'));
+			});
+		}, 300);
+	} else settle_now(new Error('voice connection lost'));
 	if (want && vc.s && retries < 3) {
 		retries++;
 		vc.s = 'l';
