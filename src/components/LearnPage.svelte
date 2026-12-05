@@ -20,6 +20,7 @@
 	import ChatPanel from '$components/learn/ChatPanel.svelte';
 	import SettingsModal from '$components/learn/SettingsModal.svelte';
 	import TokenModal from '$components/learn/TokenModal.svelte';
+	import FenModal from '$components/learn/FenModal.svelte';
 	import ProgressModal from '$components/learn/ProgressModal.svelte';
 	import { load_progress } from '$lib/progress.svelte';
 
@@ -190,6 +191,7 @@
 <LessonList />
 <SessionList />
 <TokenModal />
+<FenModal />
 <ProgressModal />
 {#if Tour}
 	<Tour wait={arrived ? 3200 : 0} />

@@ -62,6 +62,9 @@
 				<button role="menuitem" title="your games" aria-label="your games" class={item} onclick={run(() => (s.show_sessions = true))}>
 					<HistoryIcon size={16} strokeWidth={1.6} />your games
 				</button>
+				<button role="menuitem" title="load a position" aria-label="load a position" class={item} onclick={run(() => (s.show_fen_modal = true))}>
+					<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1H9z" /></svg>load a position
+				</button>
 				<button role="menuitem" title="how you’re doing" aria-label="how you’re doing" class={item} onclick={run(() => (s.show_progress = true))}>
 					<TargetIcon size={16} strokeWidth={1.6} />how you’re doing
 				</button>

@@ -6,6 +6,7 @@ import type { Color, Hint } from '$lib/util/chess/engine';
 import { can_reuse_hints, hint_squares } from '$lib/util/chess/hint_highlight';
 import { calc_cost } from '$lib/util/ai/pricing';
 import { say_move } from '$lib/util/chess/words';
+import { parse_fen } from '$lib/util/chess/fen';
 import { board_note, type ChatData } from '$lib/coach/context';
 import { check_words } from '$lib/coach/facts';
 import { pick_model } from '$lib/coach/models';
@@ -103,6 +104,7 @@ export class LearnState {
 	show_model_menu = $state(false);
 	show_vibe_menu = $state(false);
 	show_token_modal = $state(false);
+	show_fen_modal = $state(false);
 	show_tour = $state(false);
 	show_progress = $state(false);
 
@@ -684,6 +686,17 @@ export class LearnState {
 		}
 	}
 
+
+	load_fen(raw: string): boolean {
+		const fen = parse_fen(raw);
+		if (!fen) {
+			this.add_toast('that doesn’t look like a chess position', 'e');
+			return false;
+		}
+		this.set_board(fen);
+		this.show_fen_modal = false;
+		return true;
+	}
 
 	set_board(fen: string, offered?: Puzzle) {
 		close_lessons();
